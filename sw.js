@@ -5,7 +5,8 @@ const FILES = [
   "./style.css",
   "./app.js",
   "./manifest.json",
-  "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"
+  "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js",
+  "https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"
 ];
 
 self.addEventListener("install", e => {
