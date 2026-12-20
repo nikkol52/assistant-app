@@ -265,7 +265,7 @@ async function renderList() {
   `).join("");
 
   // Отрисовать штрихкоды
-  document.querySelectorAll(".barcode-svg").forEach(svg => {
+   document.querySelectorAll(".barcode-svg").forEach(svg => {
     const code = svg.getAttribute("data-code");
     if (typeof JsBarcode !== "undefined") {
       try {
@@ -274,14 +274,19 @@ async function renderList() {
           width: 2,
           height: 60,
           displayValue: false,
-          margin: 8
+          margin: 8,
+          responsive: true
         });
+        // Принудительно вписываем в ширину карточки
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        svg.style.maxWidth = "100%";
+        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
       } catch (e) {
         console.warn("Не удалось сгенерировать штрихкод:", code, e);
       }
     }
   });
-}
 
 function fillFilterGroups() {
   const select = document.getElementById("filter-group");
