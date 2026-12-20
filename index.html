@@ -46,6 +46,11 @@
       <input type="file" id="photo" accept="image/*" capture="environment">
       <img id="photo-preview" style="display:none; max-width:100%; margin-top:8px; border-radius:8px;">
       <button class="big-btn" onclick="saveProduct()">💾 Сохранить</button>
+            <div id="barcode-preview" style="display:none; margin-top:16px; text-align:center;">
+        <p style="font-weight:600; margin-bottom:8px;">Штрихкод для ТСД:</p>
+        <svg id="barcode-svg"></svg>
+        <p id="barcode-text" style="margin-top:4px; letter-spacing:2px;"></p>
+      </div>
     </section>
 
     <!-- Списки -->
@@ -69,6 +74,7 @@
   </main>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
