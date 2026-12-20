@@ -224,39 +224,60 @@ function showBarcodePreview(code) {
 // ===== Списки =====
 async function renderList() {
   const filterGroup = document.getElementById("filter-group").value;
+  const search = (document.getElementById("search")?.value || "").toLowerCase().trim();
   const all = await dbGetAll();
-  const filtered = filterGroup ? all.filter(p => p.group === filterGroup) : all;
-  const container = document.getElementById("product-list");
 
+  let filtered = all;
+  if (filterGroup) filtered = filtered.filter(p => p.group === filterGroup);
+  if (search) {
+    filtered = filtered.filter(p =>
+      p.name.toLowerCase().includes(search) ||
+      p.barcode.includes(search)
+    );
+  }
+
+  const container = document.getElementById("product-list");
   if (filtered.length === 0) {
-    container.innerHTML = "<p style='color:#666'>Нет товаров</p>";
+    container.innerHTML = "<p style='color:#666'>Ничего не найдено</p>";
     return;
   }
 
   container.innerHTML = filtered.map(p => `
-    <div class="item">
-      ${p.photo
-        ? `<img src="${p.photo}" alt="" onclick="openPhoto('${p.photo}')" style="cursor:pointer;">`
-        : `<div style="width:64px;height:64px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;">📦</div>`}
-      <div class="info">
-        <b>${p.name}</b>
-        <small>${p.barcode}</small><br>
-        <small>${p.group} → ${p.subcategory}</small>
+    <div class="item" style="flex-direction:column; align-items:flex-start;">
+      <div style="display:flex; gap:12px; align-items:center; width:100%;">
+        ${p.photo
+          ? `<img src="${p.photo}" alt="" onclick="openPhoto('${p.photo}')" style="cursor:pointer;">`
+          : `<div style="width:64px;height:64px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;">📦</div>`}
+        <div class="info" style="flex:1;">
+          <b>${p.name}</b>
+          <small>${p.group} → ${p.subcategory}</small>
+        </div>
+        <button onclick="deleteProduct(${p.id})">🗑</button>
       </div>
-      <button onclick="deleteProduct(${p.id})">🗑</button>
+      <div style="margin-top:8px; text-align:center; width:100%;">
+        <svg class="barcode-svg" data-code="${p.barcode}"></svg>
+        <p style="letter-spacing:2px; margin-top:2px;">${p.barcode}</p>
+      </div>
     </div>
   `).join("");
-}
 
-function openPhoto(dataUrl) {
-  const win = window.open();
-  win.document.write(`<img src="${dataUrl}" style="max-width:100%;">`);
-}
-
-async function deleteProduct(id) {
-  if (!confirm("Удалить товар?")) return;
-  await dbDelete(id);
-  renderList();
+  // Отрисовать штрихкоды
+  document.querySelectorAll(".barcode-svg").forEach(svg => {
+    const code = svg.getAttribute("data-code");
+    if (typeof JsBarcode !== "undefined") {
+      try {
+        JsBarcode(svg, code, {
+          format: code.length === 13 ? "EAN13" : "CODE128",
+          width: 2,
+          height: 60,
+          displayValue: false,
+          margin: 8
+        });
+      } catch (e) {
+        console.warn("Не удалось сгенерировать штрихкод:", code, e);
+      }
+    }
+  });
 }
 
 function fillFilterGroups() {
