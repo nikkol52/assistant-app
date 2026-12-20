@@ -42,9 +42,14 @@
       <select id="group" onchange="fillSubcategories()"></select>
       <label>Подкатегория</label>
       <select id="subcategory"></select>
-      <label>Фото</label>
+       <label>Фото</label>
       <input type="file" id="photo" accept="image/*" capture="environment">
       <img id="photo-preview" style="display:none; max-width:100%; margin-top:8px; border-radius:8px;">
+      <div id="barcode-preview" style="display:none; margin-top:12px; text-align:center;">
+        <p style="font-weight:600; margin-bottom:8px;">Штрихкод для ТСД:</p>
+        <svg id="barcode-svg"></svg>
+        <p id="barcode-text" style="margin-top:4px; letter-spacing:2px;"></p>
+      </div>
       <button class="big-btn" onclick="saveProduct()">💾 Сохранить</button>
             <div id="barcode-preview" style="display:none; margin-top:16px; text-align:center;">
         <p style="font-weight:600; margin-bottom:8px;">Штрихкод для ТСД:</p>
