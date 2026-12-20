@@ -155,16 +155,70 @@ async function saveProduct() {
   const name = document.getElementById("name").value.trim();
   const group = document.getElementById("group").value;
   const subcategory = document.getElementById("subcategory").value;
-  if (!barcode || !name) { alert("Введите штрихкод и название"); return; }
+
+  if (!barcode || !name) {
+    alert("Введите штрихкод и название");
+    return;
+  }
+
+  // Проверка на дубликат
+  const all = await dbGetAll();
+  const exists = all.find(p => p.barcode === barcode);
+  if (exists) {
+    alert("Товар с таким штрихкодом уже есть: " + exists.name);
+    return;
+  }
 
   await dbAdd({ barcode, name, group, subcategory, photo: photoData, createdAt: Date.now() });
   alert("Товар сохранён ✅");
+
+  // Показать штрихкод для ТСД
+  showBarcodePreview(barcode);
+
   document.getElementById("barcode").value = "";
   document.getElementById("name").value = "";
   photoData = null;
   document.getElementById("photo-preview").style.display = "none";
   document.getElementById("photo").value = "";
-  showScreen("home");
+}
+
+// ===== Показ сгенерированного штрихкода =====
+function showBarcodePreview(code) {
+  const wrap = document.getElementById("barcode-preview");
+  const svg = document.getElementById("barcode-svg");
+  const text = document.getElementById("barcode-text");
+
+  if (typeof JsBarcode === "undefined") {
+    alert("Библиотека штрихкодов не загрузилась (нужен интернет при первом запуске)");
+    return;
+  }
+
+  try {
+    JsBarcode(svg, code, {
+      format: "EAN13",
+      width: 2,
+      height: 80,
+      displayValue: false,
+      margin: 10
+    });
+    text.textContent = code;
+    wrap.style.display = "block";
+  } catch (e) {
+    // Если штрихкод не 13 цифр — пробуем CODE128
+    try {
+      JsBarcode(svg, code, {
+        format: "CODE128",
+        width: 2,
+        height: 80,
+        displayValue: false,
+        margin: 10
+      });
+      text.textContent = code;
+      wrap.style.display = "block";
+    } catch (err) {
+      alert("Не удалось сгенерировать штрихкод: " + err.message);
+    }
+  }
 }
 
 // ===== Списки =====
