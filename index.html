@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#00a651">
+  <title>Пятёрочка — помощник</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🛒 Пятёрочка</h1>
+  </header>
+
+  <main id="app">
+    <!-- Главная -->
+    <section id="home" class="screen active">
+      <button class="big-btn" onclick="showScreen('scan')">📷 Сканировать штрихкод</button>
+      <button class="big-btn" onclick="showScreen('lists')">📋 Списки товаров</button>
+      <button class="big-btn" onclick="showScreen('add')">➕ Добавить вручную</button>
+      <button class="big-btn" onclick="showScreen('settings')">⚙️ Настройки</button>
+    </section>
+
+    <!-- Сканер -->
+    <section id="scan" class="screen">
+      <button class="back-btn" onclick="showScreen('home')">← Назад</button>
+      <div id="reader"></div>
+      <p id="scan-result">Наведите камеру на штрихкод</p>
+      <button class="big-btn" onclick="startScanner()">▶️ Запустить камеру</button>
+    </section>
+
+    <!-- Форма товара -->
+    <section id="add" class="screen">
+      <button class="back-btn" onclick="showScreen('home')">← Назад</button>
+      <h2 id="form-title">Добавить товар</h2>
+      <label>Штрихкод</label>
+      <input type="text" id="barcode" placeholder="13 цифр" inputmode="numeric">
+      <label>Название</label>
+      <input type="text" id="name" placeholder="Название товара">
+      <label>Группа</label>
+      <select id="group" onchange="fillSubcategories()"></select>
+      <label>Подкатегория</label>
+      <select id="subcategory"></select>
+      <label>Фото</label>
+      <input type="file" id="photo" accept="image/*" capture="environment">
+      <img id="photo-preview" style="display:none; max-width:100%; margin-top:8px; border-radius:8px;">
+      <button class="big-btn" onclick="saveProduct()">💾 Сохранить</button>
+    </section>
+
+    <!-- Списки -->
+    <section id="lists" class="screen">
+      <button class="back-btn" onclick="showScreen('home')">← Назад</button>
+      <h2>Списки товаров</h2>
+      <select id="filter-group" onchange="renderList()"></select>
+      <div id="product-list"></div>
+    </section>
+
+    <!-- Настройки -->
+    <section id="settings" class="screen">
+      <button class="back-btn" onclick="showScreen('home')">← Назад</button>
+      <h2>Настройки</h2>
+      <button class="big-btn" onclick="exportData()">📤 Экспорт данных (JSON)</button>
+      <button class="big-btn" onclick="document.getElementById('import-file').click()">📥 Импорт данных</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="big-btn danger" onclick="clearAll()">🗑 Очистить всё</button>
+      <p id="stats"></p>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
