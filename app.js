@@ -80,6 +80,9 @@ function showScreen(id) {
   document.getElementById(id).classList.add("active");
   if (id === "lists") renderList();
   if (id === "settings") updateStats();
+  if (id === "add") {
+    document.getElementById("barcode-preview").style.display = "none";
+  }
 }
 
 // ===== Заполнение категорий =====
