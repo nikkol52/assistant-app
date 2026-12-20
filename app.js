@@ -227,13 +227,17 @@ async function renderList() {
   const all = await dbGetAll();
   const filtered = filterGroup ? all.filter(p => p.group === filterGroup) : all;
   const container = document.getElementById("product-list");
+
   if (filtered.length === 0) {
     container.innerHTML = "<p style='color:#666'>Нет товаров</p>";
     return;
   }
+
   container.innerHTML = filtered.map(p => `
     <div class="item">
-      ${p.photo ? `<img src="${p.photo}" alt="">` : `<div style="width:64px;height:64px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;">📦</div>`}
+      ${p.photo
+        ? `<img src="${p.photo}" alt="" onclick="openPhoto('${p.photo}')" style="cursor:pointer;">`
+        : `<div style="width:64px;height:64px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;">📦</div>`}
       <div class="info">
         <b>${p.name}</b>
         <small>${p.barcode}</small><br>
@@ -242,6 +246,11 @@ async function renderList() {
       <button onclick="deleteProduct(${p.id})">🗑</button>
     </div>
   `).join("");
+}
+
+function openPhoto(dataUrl) {
+  const win = window.open();
+  win.document.write(`<img src="${dataUrl}" style="max-width:100%;">`);
 }
 
 async function deleteProduct(id) {
