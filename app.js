@@ -106,7 +106,15 @@ function startScanner() {
   html5QrCode = new Html5Qrcode("reader");
   html5QrCode.start(
     { facingMode: "environment" },
-    { fps: 10, qrbox: { width: 250, height: 150 } },
+    {
+      fps: 20,
+      qrbox: { width: 300, height: 100 },   // вытянутая зона под линейный штрихкод
+      aspectRatio: 1.0,
+      disableFlip: false,
+      experimentalFeatures: {
+        useBarCodeDetectorIfSupported: true  // использует встроенный детектор Chrome (лучше для EAN-13)
+      }
+    },
     onScanSuccess,
     () => {}
   ).then(() => { scannerRunning = true; });
